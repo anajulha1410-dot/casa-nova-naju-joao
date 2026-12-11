@@ -225,7 +225,8 @@ footer {
 
         <div class="card">
             <h2>Códigos de convite</h2>
-
+<button id="gerarConvite">+ Gerar novo convite</button>
+<p id="resultadoConvite" role="status"></p>
             <div class="tabela">
                 <table>
                     <thead>
@@ -477,7 +478,30 @@ async function iniciar() {
         }
     }
 }
+el('gerarConvite').addEventListener('click', async () => {
+    el('gerarConvite').disabled = true;
+    el('resultadoConvite').textContent = 'Gerando convite...';
 
+    try {
+        const { data, error } =
+            await banco.rpc('admin_gerar_convite');
+
+        if (error) {
+            throw error;
+        }
+
+        el('resultadoConvite').textContent =
+            'Convite criado: ' + data;
+
+        await carregarPainel();
+
+    } catch (erro) {
+        el('resultadoConvite').textContent =
+            'Não foi possível gerar o convite.';
+    } finally {
+        el('gerarConvite').disabled = false;
+    }
+});
 iniciar();
 
 </script>
