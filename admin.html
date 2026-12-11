@@ -64,13 +64,18 @@ button {
 
 button:disabled {
     opacity: 0.5;
-    cursor: wait;
+    cursor: default;
 }
 
-.copiar {
+.copiar, .desativar {
     width: auto;
     padding: 9px 15px;
     font-size: 13px;
+    margin: 3px;
+}
+
+.desativar {
+    background: #a33333;
 }
 
 .grid {
@@ -310,6 +315,44 @@ function formatarData(data) {
         : '—';
 }
 
+async function desativarConvite(codigo, botao) {
+    const confirmou = window.confirm(
+        'Deseja realmente desativar este convite? O convidado não poderá mais utilizar este código.'
+    );
+
+    if (!confirmou) return;
+
+    const versao = versaoSessao;
+    botao.disabled = true;
+
+    try {
+        const { data, error } = await banco.rpc(
+            'admin_desativar_convite',
+            { p_codigo: codigo }
+        );
+
+        if (error || data !== true) {
+            throw new Error('Falha ao desativar.');
+        }
+
+        if (versao !== versaoSessao || el('painel').hidden) return;
+
+        await carregarPainel();
+
+        if (versao === versaoSessao && !el('painel').hidden) {
+            el('resultadoConvite').textContent =
+                'Convite desativado com sucesso!';
+        }
+
+    } catch (erro) {
+        if (versao === versaoSessao) {
+            el('resultadoConvite').textContent =
+                'Não foi possível desativar o convite.';
+            botao.disabled = false;
+        }
+    }
+}
+
 function preencherConvites(convites) {
     const tabela = el('listaConvites');
     tabela.replaceChildren();
@@ -330,26 +373,49 @@ function preencherConvites(convites) {
         status.style.color = convite.ativo ? '#39764a' : '#a33333';
 
         const acoes = document.createElement('td');
-        const botao = document.createElement('button');
 
-        botao.className = 'copiar';
-        botao.textContent = 'Copiar';
-        botao.disabled = !convite.ativo;
+        if (convite.ativo) {
 
-        botao.addEventListener('click', async () => {
-            try {
-                await navigator.clipboard.writeText(convite.codigo);
-                botao.textContent = 'Copiado!';
-                setTimeout(() => {
-                    botao.textContent = 'Copiar';
-                }, 2000);
-            } catch (erro) {
-                el('resultadoConvite').textContent =
-                    'Não foi possível copiar automaticamente. Selecione o código e copie manualmente.';
-            }
-        });
+            const copiar = document.createElement('button');
+            copiar.className = 'copiar';
+            copiar.textContent = 'Copiar';
 
-        acoes.appendChild(botao);
+            copiar.addEventListener('click', async () => {
+                const versao = versaoSessao;
+
+                try {
+                    await navigator.clipboard.writeText(convite.codigo);
+
+                    if (versao !== versaoSessao) return;
+
+                    copiar.textContent = 'Copiado!';
+
+                    setTimeout(() => {
+                        copiar.textContent = 'Copiar';
+                    }, 2000);
+
+                } catch (erro) {
+                    if (versao === versaoSessao) {
+                        el('resultadoConvite').textContent =
+                            'Selecione o código e copie manualmente.';
+                    }
+                }
+            });
+
+            const desativar = document.createElement('button');
+            desativar.className = 'desativar';
+            desativar.textContent = 'Desativar';
+
+            desativar.addEventListener('click', () => {
+                desativarConvite(convite.codigo, desativar);
+            });
+
+            acoes.append(copiar, desativar);
+
+        } else {
+            acoes.textContent = 'Bloqueado';
+        }
+
         tr.append(codigo, status, acoes);
         tabela.appendChild(tr);
     }
@@ -362,7 +428,11 @@ async function carregarPainel() {
     el('erroPainel').textContent = '';
 
     try {
-        if (!(await verificarAdministrador())) {
+        const autorizado = await verificarAdministrador();
+
+        if (versao !== versaoSessao) return;
+
+        if (!autorizado) {
             await banco.auth.signOut();
             mostrarLogin('Acesso administrativo não autorizado.');
             return;
@@ -389,6 +459,7 @@ async function carregarPainel() {
         }
 
         const ativos = convites.data.filter(c => c.ativo);
+
         const respondidos = new Set(
             presencas.data.map(p => p.codigo)
         );
