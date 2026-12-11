@@ -421,6 +421,75 @@ function preencherConvites(convites) {
     }
 }
 
+function preencherReservas(reservas) {
+    const tabela = el('listaReservas');
+    tabela.replaceChildren();
+
+    if (!reservas.length) {
+        preencherTabela('listaReservas', [], 4);
+        return;
+    }
+
+    for (const reserva of reservas) {
+        const tr = document.createElement('tr');
+
+        for (const valor of [
+            reserva.presente,
+            reserva.nome,
+            formatarData(reserva.criado)
+        ]) {
+            const td = document.createElement('td');
+            td.textContent = valor;
+            tr.appendChild(td);
+        }
+
+        const acoes = document.createElement('td');
+        const botao = document.createElement('button');
+
+        botao.className = 'desativar';
+        botao.textContent = 'Cancelar reserva';
+
+        botao.addEventListener('click', async () => {
+            const confirmou = window.confirm(
+                'Deseja cancelar esta reserva? O presente ficará disponível novamente.'
+            );
+
+            if (!confirmou) return;
+
+            const versao = versaoSessao;
+            botao.disabled = true;
+
+            try {
+                const { data, error } = await banco.rpc(
+                    'admin_cancelar_reserva',
+                    { p_presente: reserva.presente }
+                );
+
+                if (error || data !== true) {
+                    throw new Error('Falha no cancelamento.');
+                }
+
+                if (versao !== versaoSessao || el('painel').hidden) return;
+
+                await carregarPainel();
+
+                if (versao === versaoSessao && !el('painel').hidden) {
+                    alert('Reserva cancelada com sucesso!');
+                }
+
+            } catch (erro) {
+                if (versao === versaoSessao) {
+                    alert('Não foi possível cancelar a reserva.');
+                    botao.disabled = false;
+                }
+            }
+        });
+
+        acoes.appendChild(botao);
+        tr.appendChild(acoes);
+        tabela.appendChild(tr);
+    }
+}
 async function carregarPainel() {
     const versao = versaoSessao;
 
@@ -483,15 +552,7 @@ async function carregarPainel() {
             3
         );
 
-        preencherTabela(
-            'listaReservas',
-            reservas.data.map(r => [
-                r.presente,
-                r.nome,
-                formatarData(r.criado)
-            ]),
-            3
-        );
+      preencherReservas(reservas.data);
 
         preencherConvites(convites.data);
 
