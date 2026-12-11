@@ -165,7 +165,23 @@ footer {
             Convites ativos
             <div class="numero" id="totalConvites">—</div>
         </div>
+<div class="indicador">
+    Presenças confirmadas
+    <div class="numero" id="totalConfirmados"
+         style="color:#39865b">—</div>
+</div>
 
+<div class="indicador">
+    Não comparecerão
+    <div class="numero" id="totalAusentes"
+         style="color:#a33333">—</div>
+</div>
+
+<div class="indicador">
+    Talvez compareçam
+    <div class="numero" id="totalTalvez"
+         style="color:#ad8438">—</div>
+</div>
         <div class="indicador">
             Respostas recebidas
             <div class="numero" id="totalPresencas">—</div>
@@ -259,7 +275,9 @@ function limparDados() {
         .forEach(id => el(id).replaceChildren());
 
     ['totalConvites', 'totalPresencas',
-     'totalPendentes', 'totalReservas']
+     'totalPendentes', 'totalReservas',
+     'totalConfirmados', 'totalAusentes',
+     'totalTalvez']
         .forEach(id => el(id).textContent = '—');
 
     el('resultadoConvite').textContent = '';
@@ -539,6 +557,14 @@ async function carregarPainel() {
 
         el('totalConvites').textContent = ativos.length;
         el('totalPresencas').textContent = presencas.data.length;
+        el('totalConfirmados').textContent =
+    presencas.data.filter(p => p.resposta === 'sim').length;
+
+el('totalAusentes').textContent =
+    presencas.data.filter(p => p.resposta === 'nao').length;
+
+el('totalTalvez').textContent =
+    presencas.data.filter(p => p.resposta === 'talvez').length;
         el('totalPendentes').textContent = pendentes.length;
         el('totalReservas').textContent = reservas.data.length;
 
