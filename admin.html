@@ -1,0 +1,486 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Administrativo | Naju & João</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #f5f2ed;
+    color: #292622;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #292622;
+    color: white;
+    text-align: center;
+    padding: 30px 20px;
+}
+
+h1, h2 {
+    font-family: Georgia, serif;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px #00000008;
+}
+
+.login {
+    max-width: 420px;
+    margin: 50px auto;
+}
+
+input, button {
+    width: 100%;
+    padding: 14px;
+    margin: 8px 0;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+input {
+    border: 1px solid #ccc;
+}
+
+button {
+    background: #292622;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 15px;
+}
+
+.indicador {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.numero {
+    font-size: 32px;
+    font-weight: bold;
+    margin: 12px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+    overflow-wrap: anywhere;
+}
+
+th {
+    background: #eee8df;
+}
+
+.tabela {
+    overflow-x: auto;
+}
+
+#mensagem, #erroPainel {
+    color: #a33333;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #777;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Naju & João</h1>
+    <p>Chá de Casa Nova — 2029</p>
+    <p>Painel Administrativo</p>
+</header>
+
+<div class="container">
+
+    <section id="login" class="card login">
+        <h2>Acesso administrativo</h2>
+        <p>Área exclusiva dos administradores.</p>
+
+        <form id="formLogin">
+            <input type="email" id="email"
+                placeholder="Seu e-mail"
+                autocomplete="username" required>
+
+            <input type="password" id="senha"
+                placeholder="Sua senha"
+                autocomplete="current-password" required>
+
+            <button id="entrar" type="submit">
+                Entrar
+            </button>
+        </form>
+
+        <p id="mensagem" role="alert"></p>
+    </section>
+
+    <section id="painel" hidden>
+
+        <h2>Visão geral</h2>
+        <p id="erroPainel" role="alert"></p>
+
+        <div class="grid">
+
+            <div class="indicador">
+                Convites ativos
+                <div class="numero" id="totalConvites">—</div>
+            </div>
+
+            <div class="indicador">
+                Respostas recebidas
+                <div class="numero" id="totalPresencas">—</div>
+            </div>
+
+            <div class="indicador">
+                Convites pendentes
+                <div class="numero" id="totalPendentes">—</div>
+            </div>
+
+            <div class="indicador">
+                Presentes reservados
+                <div class="numero" id="totalReservas">—</div>
+            </div>
+
+        </div>
+
+        <button id="atualizar">Atualizar informações</button>
+
+        <div class="card">
+            <h2>Confirmações de presença</h2>
+
+            <div class="tabela">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Convidado</th>
+                            <th>Resposta</th>
+                            <th>Data</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaPresencas"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Presentes reservados</h2>
+
+            <div class="tabela">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Presente</th>
+                            <th>Convidado</th>
+                            <th>Data</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaReservas"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Códigos de convite</h2>
+
+            <div class="tabela">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaConvites"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <button id="sair">Sair do painel</button>
+
+    </section>
+
+</div>
+
+<footer>
+    Naju & João — Nossa Casa Nova
+</footer>
+
+<script>
+
+const banco = supabase.createClient(
+    'https://anamzwtxitoyebgjmbha.supabase.co',
+    'sb_publishable_P4O9C30X0XnQYpjLkE22yg_wk6TB5rf'
+);
+
+const el = id => document.getElementById(id);
+
+function limparPainel() {
+    el('painel').hidden = true;
+
+    ['listaPresencas', 'listaReservas', 'listaConvites']
+        .forEach(id => el(id).replaceChildren());
+
+    ['totalConvites', 'totalPresencas',
+     'totalPendentes', 'totalReservas']
+        .forEach(id => el(id).textContent = '—');
+
+    el('erroPainel').textContent = '';
+}
+
+function mostrarLogin(mensagem = '') {
+    limparPainel();
+    el('login').hidden = false;
+    el('senha').value = '';
+    el('mensagem').textContent = mensagem;
+}
+
+async function verificarAdministrador() {
+    const { data, error } =
+        await banco.rpc('eh_administrador');
+
+    return !error && data === true;
+}
+
+function preencherTabela(id, linhas, colunas) {
+    const tabela = el(id);
+    tabela.replaceChildren();
+
+    if (!linhas.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = colunas;
+        td.textContent = 'Nenhum registro encontrado.';
+        tr.appendChild(td);
+        tabela.appendChild(tr);
+        return;
+    }
+
+    for (const linha of linhas) {
+        const tr = document.createElement('tr');
+
+        for (const valor of linha) {
+            const td = document.createElement('td');
+            td.textContent = String(valor ?? '');
+            tr.appendChild(td);
+        }
+
+        tabela.appendChild(tr);
+    }
+}
+
+function formatarData(data) {
+    return data
+        ? new Date(data).toLocaleString('pt-BR')
+        : '—';
+}
+
+async function carregarPainel() {
+    el('atualizar').disabled = true;
+    el('erroPainel').textContent = '';
+
+    try {
+        if (!(await verificarAdministrador())) {
+            await banco.auth.signOut();
+            mostrarLogin('Acesso administrativo não autorizado.');
+            return;
+        }
+
+        const [presencas, reservas, convites] =
+            await Promise.all([
+                banco.from('presencas_v2')
+                    .select('codigo,nome,resposta,criado')
+                    .order('criado', { ascending: false }),
+
+                banco.from('reservas')
+                    .select('presente,nome,criado')
+                    .order('criado', { ascending: false }),
+
+                banco.from('convites_v2')
+                    .select('codigo,ativo')
+            ]);
+
+        if (presencas.error || reservas.error || convites.error) {
+            throw new Error('Falha na consulta.');
+        }
+
+        const ativos = convites.data.filter(c => c.ativo);
+
+        const respondidos = new Set(
+            presencas.data.map(p => p.codigo)
+        );
+
+        const pendentes = ativos.filter(
+            c => !respondidos.has(c.codigo)
+        );
+
+        el('totalConvites').textContent = ativos.length;
+        el('totalPresencas').textContent = presencas.data.length;
+        el('totalPendentes').textContent = pendentes.length;
+        el('totalReservas').textContent = reservas.data.length;
+
+        preencherTabela(
+            'listaPresencas',
+            presencas.data.map(p => [
+                p.nome,
+                p.resposta,
+                formatarData(p.criado)
+            ]),
+            3
+        );
+
+        preencherTabela(
+            'listaReservas',
+            reservas.data.map(r => [
+                r.presente,
+                r.nome,
+                formatarData(r.criado)
+            ]),
+            3
+        );
+
+        preencherTabela(
+            'listaConvites',
+            convites.data.map(c => [
+                c.codigo,
+                c.ativo ? 'Ativo' : 'Inativo'
+            ]),
+            2
+        );
+
+    } catch (erro) {
+        ['listaPresencas', 'listaReservas', 'listaConvites']
+            .forEach(id => el(id).replaceChildren());
+
+        ['totalConvites', 'totalPresencas',
+         'totalPendentes', 'totalReservas']
+            .forEach(id => el(id).textContent = '—');
+
+        el('erroPainel').textContent =
+            'Não foi possível carregar os dados. Tente novamente.';
+
+    } finally {
+        el('atualizar').disabled = false;
+    }
+}
+
+el('formLogin').addEventListener('submit', async evento => {
+    evento.preventDefault();
+
+    el('entrar').disabled = true;
+    el('mensagem').textContent = '';
+
+    try {
+        const { error } = await banco.auth.signInWithPassword({
+            email: el('email').value.trim(),
+            password: el('senha').value
+        });
+
+        el('senha').value = '';
+
+        if (error) {
+            mostrarLogin('Não foi possível entrar. Verifique seu e-mail e senha.');
+            return;
+        }
+
+        if (!(await verificarAdministrador())) {
+            await banco.auth.signOut();
+            mostrarLogin('Você não possui acesso administrativo.');
+            return;
+        }
+
+        el('login').hidden = true;
+        el('painel').hidden = false;
+
+        await carregarPainel();
+
+    } catch (erro) {
+        mostrarLogin('Erro de conexão. Tente novamente.');
+    } finally {
+        el('entrar').disabled = false;
+    }
+});
+
+el('atualizar').addEventListener('click', carregarPainel);
+
+el('sair').addEventListener('click', async () => {
+    mostrarLogin();
+
+    const { error } = await banco.auth.signOut();
+
+    if (error) {
+        el('mensagem').textContent =
+            'Não foi possível encerrar a sessão. Tente novamente.';
+    }
+});
+
+banco.auth.onAuthStateChange((evento) => {
+    if (evento === 'SIGNED_OUT') {
+        mostrarLogin();
+    }
+});
+
+async function iniciar() {
+    const { data } = await banco.auth.getSession();
+
+    if (data.session) {
+        if (await verificarAdministrador()) {
+            el('login').hidden = true;
+            el('painel').hidden = false;
+            await carregarPainel();
+        } else {
+            await banco.auth.signOut();
+            mostrarLogin();
+        }
+    }
+}
+
+iniciar();
+
+</script>
+
+</body>
+</html>
