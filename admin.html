@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Painel Administrativo | Naju & João</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -25,9 +24,7 @@ header {
     padding: 30px 20px;
 }
 
-h1, h2 {
-    font-family: Georgia, serif;
-}
+h1, h2 { font-family: Georgia, serif; }
 
 .container {
     max-width: 1100px;
@@ -56,9 +53,7 @@ input, button {
     font-size: 15px;
 }
 
-input {
-    border: 1px solid #ccc;
-}
+input { border: 1px solid #ccc; }
 
 button {
     background: #292622;
@@ -70,6 +65,12 @@ button {
 button:disabled {
     opacity: 0.5;
     cursor: wait;
+}
+
+.copiar {
+    width: auto;
+    padding: 9px 15px;
+    font-size: 13px;
 }
 
 .grid {
@@ -103,21 +104,13 @@ th, td {
     overflow-wrap: anywhere;
 }
 
-th {
-    background: #eee8df;
-}
+th { background: #eee8df; }
 
-.tabela {
-    overflow-x: auto;
-}
+.tabela { overflow-x: auto; }
 
-#mensagem, #erroPainel {
-    color: #a33333;
-}
+#mensagem, #erroPainel { color: #a33333; }
 
-[hidden] {
-    display: none !important;
-}
+[hidden] { display: none !important; }
 
 footer {
     text-align: center;
@@ -137,118 +130,114 @@ footer {
 
 <div class="container">
 
-    <section id="login" class="card login">
-        <h2>Acesso administrativo</h2>
-        <p>Área exclusiva dos administradores.</p>
+<section id="login" class="card login">
+    <h2>Acesso administrativo</h2>
+    <p>Área exclusiva dos administradores.</p>
 
-        <form id="formLogin">
-            <input type="email" id="email"
-                placeholder="Seu e-mail"
-                autocomplete="username" required>
+    <form id="formLogin">
+        <input type="email" id="email"
+            placeholder="Seu e-mail"
+            autocomplete="username" required>
 
-            <input type="password" id="senha"
-                placeholder="Sua senha"
-                autocomplete="current-password" required>
+        <input type="password" id="senha"
+            placeholder="Sua senha"
+            autocomplete="current-password" required>
 
-            <button id="entrar" type="submit">
-                Entrar
-            </button>
-        </form>
+        <button id="entrar" type="submit">Entrar</button>
+    </form>
 
-        <p id="mensagem" role="alert"></p>
-    </section>
+    <p id="mensagem" role="alert"></p>
+</section>
 
-    <section id="painel" hidden>
+<section id="painel" hidden>
 
-        <h2>Visão geral</h2>
-        <p id="erroPainel" role="alert"></p>
+    <h2>Visão geral</h2>
+    <p id="erroPainel" role="alert"></p>
 
-        <div class="grid">
+    <div class="grid">
 
-            <div class="indicador">
-                Convites ativos
-                <div class="numero" id="totalConvites">—</div>
-            </div>
-
-            <div class="indicador">
-                Respostas recebidas
-                <div class="numero" id="totalPresencas">—</div>
-            </div>
-
-            <div class="indicador">
-                Convites pendentes
-                <div class="numero" id="totalPendentes">—</div>
-            </div>
-
-            <div class="indicador">
-                Presentes reservados
-                <div class="numero" id="totalReservas">—</div>
-            </div>
-
+        <div class="indicador">
+            Convites ativos
+            <div class="numero" id="totalConvites">—</div>
         </div>
 
-        <button id="atualizar">Atualizar informações</button>
-
-        <div class="card">
-            <h2>Confirmações de presença</h2>
-
-            <div class="tabela">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Convidado</th>
-                            <th>Resposta</th>
-                            <th>Data</th>
-                        </tr>
-                    </thead>
-                    <tbody id="listaPresencas"></tbody>
-                </table>
-            </div>
+        <div class="indicador">
+            Respostas recebidas
+            <div class="numero" id="totalPresencas">—</div>
         </div>
 
-        <div class="card">
-            <h2>Presentes reservados</h2>
-
-            <div class="tabela">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Presente</th>
-                            <th>Convidado</th>
-                            <th>Data</th>
-                        </tr>
-                    </thead>
-                    <tbody id="listaReservas"></tbody>
-                </table>
-            </div>
+        <div class="indicador">
+            Convites pendentes
+            <div class="numero" id="totalPendentes">—</div>
         </div>
 
-        <div class="card">
-            <h2>Códigos de convite</h2>
-<button id="gerarConvite">+ Gerar novo convite</button>
-<p id="resultadoConvite" role="status"></p>
-            <div class="tabela">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Código</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody id="listaConvites"></tbody>
-                </table>
-            </div>
+        <div class="indicador">
+            Presentes reservados
+            <div class="numero" id="totalReservas">—</div>
         </div>
 
-        <button id="sair">Sair do painel</button>
+    </div>
 
-    </section>
+    <button id="atualizar">Atualizar informações</button>
 
+    <div class="card">
+        <h2>Confirmações de presença</h2>
+        <div class="tabela">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Convidado</th>
+                        <th>Resposta</th>
+                        <th>Data</th>
+                    </tr>
+                </thead>
+                <tbody id="listaPresencas"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Presentes reservados</h2>
+        <div class="tabela">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Presente</th>
+                        <th>Convidado</th>
+                        <th>Data</th>
+                    </tr>
+                </thead>
+                <tbody id="listaReservas"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Códigos de convite</h2>
+
+        <button id="gerarConvite">+ Gerar novo convite</button>
+        <p id="resultadoConvite" role="status"></p>
+
+        <div class="tabela">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="listaConvites"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <button id="sair">Sair do painel</button>
+
+</section>
 </div>
 
-<footer>
-    Naju & João — Nossa Casa Nova
-</footer>
+<footer>Naju & João — Nossa Casa Nova</footer>
 
 <script>
 
@@ -258,10 +247,9 @@ const banco = supabase.createClient(
 );
 
 const el = id => document.getElementById(id);
+let versaoSessao = 0;
 
-function limparPainel() {
-    el('painel').hidden = true;
-
+function limparDados() {
     ['listaPresencas', 'listaReservas', 'listaConvites']
         .forEach(id => el(id).replaceChildren());
 
@@ -269,11 +257,14 @@ function limparPainel() {
      'totalPendentes', 'totalReservas']
         .forEach(id => el(id).textContent = '—');
 
-    el('erroPainel').textContent = '';
+    el('resultadoConvite').textContent = '';
 }
 
 function mostrarLogin(mensagem = '') {
-    limparPainel();
+    versaoSessao++;
+    el('painel').hidden = true;
+    limparDados();
+    el('erroPainel').textContent = '';
     el('login').hidden = false;
     el('senha').value = '';
     el('mensagem').textContent = mensagem;
@@ -319,7 +310,54 @@ function formatarData(data) {
         : '—';
 }
 
+function preencherConvites(convites) {
+    const tabela = el('listaConvites');
+    tabela.replaceChildren();
+
+    if (!convites.length) {
+        preencherTabela('listaConvites', [], 3);
+        return;
+    }
+
+    for (const convite of convites) {
+        const tr = document.createElement('tr');
+
+        const codigo = document.createElement('td');
+        codigo.textContent = convite.codigo;
+
+        const status = document.createElement('td');
+        status.textContent = convite.ativo ? 'Ativo' : 'Inativo';
+        status.style.color = convite.ativo ? '#39764a' : '#a33333';
+
+        const acoes = document.createElement('td');
+        const botao = document.createElement('button');
+
+        botao.className = 'copiar';
+        botao.textContent = 'Copiar';
+        botao.disabled = !convite.ativo;
+
+        botao.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(convite.codigo);
+                botao.textContent = 'Copiado!';
+                setTimeout(() => {
+                    botao.textContent = 'Copiar';
+                }, 2000);
+            } catch (erro) {
+                el('resultadoConvite').textContent =
+                    'Não foi possível copiar automaticamente. Selecione o código e copie manualmente.';
+            }
+        });
+
+        acoes.appendChild(botao);
+        tr.append(codigo, status, acoes);
+        tabela.appendChild(tr);
+    }
+}
+
 async function carregarPainel() {
+    const versao = versaoSessao;
+
     el('atualizar').disabled = true;
     el('erroPainel').textContent = '';
 
@@ -344,12 +382,13 @@ async function carregarPainel() {
                     .select('codigo,ativo')
             ]);
 
+        if (versao !== versaoSessao || el('painel').hidden) return;
+
         if (presencas.error || reservas.error || convites.error) {
             throw new Error('Falha na consulta.');
         }
 
         const ativos = convites.data.filter(c => c.ativo);
-
         const respondidos = new Set(
             presencas.data.map(p => p.codigo)
         );
@@ -383,26 +422,14 @@ async function carregarPainel() {
             3
         );
 
-        preencherTabela(
-            'listaConvites',
-            convites.data.map(c => [
-                c.codigo,
-                c.ativo ? 'Ativo' : 'Inativo'
-            ]),
-            2
-        );
+        preencherConvites(convites.data);
 
     } catch (erro) {
-        ['listaPresencas', 'listaReservas', 'listaConvites']
-            .forEach(id => el(id).replaceChildren());
-
-        ['totalConvites', 'totalPresencas',
-         'totalPendentes', 'totalReservas']
-            .forEach(id => el(id).textContent = '—');
-
-        el('erroPainel').textContent =
-            'Não foi possível carregar os dados. Tente novamente.';
-
+        if (versao === versaoSessao) {
+            limparDados();
+            el('erroPainel').textContent =
+                'Não foi possível carregar os dados. Tente novamente.';
+        }
     } finally {
         el('atualizar').disabled = false;
     }
@@ -423,7 +450,7 @@ el('formLogin').addEventListener('submit', async evento => {
         el('senha').value = '';
 
         if (error) {
-            mostrarLogin('Não foi possível entrar. Verifique seu e-mail e senha.');
+            mostrarLogin('Verifique seu e-mail e senha.');
             return;
         }
 
@@ -433,6 +460,7 @@ el('formLogin').addEventListener('submit', async evento => {
             return;
         }
 
+        versaoSessao++;
         el('login').hidden = true;
         el('painel').hidden = false;
 
@@ -447,6 +475,37 @@ el('formLogin').addEventListener('submit', async evento => {
 
 el('atualizar').addEventListener('click', carregarPainel);
 
+el('gerarConvite').addEventListener('click', async () => {
+    const versao = versaoSessao;
+
+    el('gerarConvite').disabled = true;
+    el('resultadoConvite').textContent = 'Gerando convite...';
+
+    try {
+        const { data, error } =
+            await banco.rpc('admin_gerar_convite');
+
+        if (error) throw error;
+
+        if (versao !== versaoSessao || el('painel').hidden) return;
+
+        await carregarPainel();
+
+        if (versao === versaoSessao && !el('painel').hidden) {
+            el('resultadoConvite').textContent =
+                'Convite criado: ' + data;
+        }
+
+    } catch (erro) {
+        if (versao === versaoSessao) {
+            el('resultadoConvite').textContent =
+                'Não foi possível gerar o convite.';
+        }
+    } finally {
+        el('gerarConvite').disabled = false;
+    }
+});
+
 el('sair').addEventListener('click', async () => {
     mostrarLogin();
 
@@ -458,53 +517,32 @@ el('sair').addEventListener('click', async () => {
     }
 });
 
-banco.auth.onAuthStateChange((evento) => {
-    if (evento === 'SIGNED_OUT') {
-        mostrarLogin();
-    }
+banco.auth.onAuthStateChange(evento => {
+    if (evento === 'SIGNED_OUT') mostrarLogin();
 });
 
 async function iniciar() {
-    const { data } = await banco.auth.getSession();
+    try {
+        const { data } = await banco.auth.getSession();
 
-    if (data.session) {
-        if (await verificarAdministrador()) {
-            el('login').hidden = true;
-            el('painel').hidden = false;
-            await carregarPainel();
-        } else {
-            await banco.auth.signOut();
-            mostrarLogin();
+        if (data.session) {
+            if (await verificarAdministrador()) {
+                versaoSessao++;
+                el('login').hidden = true;
+                el('painel').hidden = false;
+                await carregarPainel();
+            } else {
+                await banco.auth.signOut();
+                mostrarLogin();
+            }
         }
+    } catch (erro) {
+        mostrarLogin('Erro de conexão. Tente novamente.');
     }
 }
-el('gerarConvite').addEventListener('click', async () => {
-    el('gerarConvite').disabled = true;
-    el('resultadoConvite').textContent = 'Gerando convite...';
 
-    try {
-        const { data, error } =
-            await banco.rpc('admin_gerar_convite');
-
-        if (error) {
-            throw error;
-        }
-
-        el('resultadoConvite').textContent =
-            'Convite criado: ' + data;
-
-        await carregarPainel();
-
-    } catch (erro) {
-        el('resultadoConvite').textContent =
-            'Não foi possível gerar o convite.';
-    } finally {
-        el('gerarConvite').disabled = false;
-    }
-});
 iniciar();
 
 </script>
-
 </body>
 </html>
